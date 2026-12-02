@@ -1,0 +1,2 @@
+# Funzy
+fun
