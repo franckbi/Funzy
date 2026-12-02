@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "ToDoList": {
+      "commandName": "Project"
+    },
+    "Container (Dockerfile)": {
+      "commandName": "Docker"
+    }
+  }
+}
