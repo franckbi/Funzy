@@ -1,85 +1,77 @@
-﻿Console.WriteLine("Hello!");
-Console.WriteLine("Input the first number: ");
-var userInput1 = Console.ReadLine();
-Console.WriteLine("Input the second number: ");
-var userInput2 = Console.ReadLine();
+﻿using System.Globalization;
 
-Console.WriteLine("What do you want to do with the those numbers?");
+Console.WriteLine("Hello! Welcome to the calculator.");
 
-var setOfOptions = new Dictionary<string, string>
+do
 {
-    {"A", "[A]dd"},
-    {"S", "[S]ubtract"},
-    {"M", "[M]ultiply"},
-    {"D", "[D]ivide"}
-};
+    var first = ReadNumber("Input the first number: ");
+    var second = ReadNumber("Input the second number: ");
 
-foreach (var option in setOfOptions)
-{
-    Console.WriteLine(option.Value);
-};
+    var operation = ReadOperation();
+    var (verb, result) = operation switch
+    {
+        'A' => ("adding", first + second),
+        'S' => ("subtracting", first - second),
+        'M' => ("multiplying", first * second),
+        'D' => ("dividing", second == 0 ? (decimal?)null : first / second),
+        _ => throw new InvalidOperationException($"Unexpected operation '{operation}'.")
+    };
 
+    Console.WriteLine(result is null
+        ? "Error: you can't divide by zero."
+        : $"The result of {verb} {first} and {second} is: {result}");
 
-var userinput3 = Console.ReadLine();
-var userSelection = setOfOptions.TryGetValue(userinput3 ?? "", out var result);
-
-var userPicked = userSelection ? result : "invalid option";
-
-
-// make selection case insensitive
-var userPickedLower = userinput3?.ToLower();
-
-if (userPickedLower == "a")
-{
-    Console.WriteLine($"The result of adding {userInput1} and {userInput2} is: {Add(int.Parse(userInput1 ?? "0"), int.Parse(userInput2 ?? "0"))}");
-    Console.WriteLine("Press any key to close");
-    Console.ReadKey();
+    Console.WriteLine();
+    Console.Write("Calculate again? (Y/N): ");
 }
-else if (userPickedLower == "s")
+while (Console.ReadKey(intercept: true).Key == ConsoleKey.Y);
+
+Console.WriteLine();
+Console.WriteLine("Goodbye! Press any key to close.");
+Console.ReadKey(intercept: true);
+
+// ---- helpers ----
+
+// Keeps asking until the user types a valid number (accepts decimals).
+static decimal ReadNumber(string prompt)
 {
-    Console.WriteLine($"The result of subtracting {userInput1} and {userInput2} is: {Subtract(int.Parse(userInput1 ?? "0"), int.Parse(userInput2 ?? "0"))}");
-    Console.WriteLine("Press any key to close");
-    Console.ReadKey();
-}
-else if (userPickedLower == "m")
-{
-    Console.WriteLine($"The result of multiplying {userInput1} and {userInput2} is: {Multiply(int.Parse(userInput1 ?? "0"), int.Parse(userInput2 ?? "0"))}");
-    Console.WriteLine("Press any key to close");
-    Console.ReadKey();
-}
-else if (userPickedLower == "d")
-{
-    Console.WriteLine($"The result of dividing {userInput1} and {userInput2} is: {Divide(int.Parse(userInput1 ?? "0"), int.Parse(userInput2 ?? "0"))}");
-    Console.WriteLine("Press any key to close");
-    Console.ReadKey();
-}
-else
-{
-    Console.WriteLine("Invalid option");
-    Console.WriteLine("Press any key to close");
-    Console.ReadKey();
-     
+    while (true)
+    {
+        Console.Write(prompt);
+        var input = Console.ReadLine();
+
+        if (decimal.TryParse(input, NumberStyles.Number, CultureInfo.CurrentCulture, out var number))
+        {
+            return number;
+        }
+
+        Console.WriteLine("That's not a valid number, please try again.");
+    }
 }
 
-
-
-int Add(int a, int b)
+// Shows the menu and keeps asking until the user picks A, S, M or D (any case).
+static char ReadOperation()
 {
-    return a + b;
-}
+    var options = new Dictionary<char, string>
+    {
+        ['A'] = "[A]dd",
+        ['S'] = "[S]ubtract",
+        ['M'] = "[M]ultiply",
+        ['D'] = "[D]ivide"
+    };
 
-int Subtract(int a, int b)
-{
-    return a - b;
-}
- int Multiply(int a, int b)
-{
-    return a * b;
-}
+    Console.WriteLine("What do you want to do with those numbers?");
+    Console.WriteLine(string.Join("  ", options.Values));
 
-int Divide(int a, int b)
-{
-    return a / b;
+    while (true)
+    {
+        var input = Console.ReadLine()?.Trim().ToUpperInvariant();
+
+        if (input is { Length: 1 } && options.ContainsKey(input[0]))
+        {
+            return input[0];
+        }
+
+        Console.WriteLine("Invalid option, please choose A, S, M or D.");
+    }
 }
-
-
